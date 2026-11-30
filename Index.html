@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ponto e Ronda</title>
+</head>
+<body style="font-family: sans-serif; padding: 20px; background: #0f172a; color: #fff;">
+  <h2>Ponto &amp; Ronda</h2>
+  <button onclick="pegarGPS()" style="padding: 12px 18px; font-size: 16px;">Testar GPS</button>
+  <p id="res">Aguardando...</p>
+  <script>
+    function pegarGPS() {
+      navigator.geolocation.getCurrentPosition(
+        (p) => {
+          document.getElementById("res").textContent =
+            "Lat: " + p.coords.latitude.toFixed(6) + " | Lng: " + p.coords.longitude.toFixed(6);
+        },
+        (e) => {
+          document.getElementById("res").textContent = "Erro: " + e.message;
+        }
+      );
+    }
+  </script>
+</body>
+</html>
