@@ -1,1 +1,69 @@
 
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ponto-ronda</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111827;
+      color: #f9fafb;
+      margin: 0;
+      padding: 24px;
+    }
+    .caixa {
+      max-width: 480px;
+      margin: 0 auto;
+      background: #1f2937;
+      padding: 20px;
+      border-radius: 12px;
+    }
+    button {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 16px;
+      width: 100%;
+      margin-top: 12px;
+    }
+    #status {
+      margin-top: 16px;
+      font-size: 14px;
+      color: #d1d5db;
+    }
+  </style>
+</head>
+<body>
+  <div class="caixa">
+    <h1>Ponto-ronda</h1>
+    <p>Ecrã inicial ativo. Teste rápido de localização para validar o funcionamento no telemóvel.</p>
+    <button onclick="verLocalizacao()">Testar localização</button>
+    <div id="status">A aguardar teste...</div>
+  </div>
+
+  <script>
+    function verLocalizacao() {
+      const status = document.getElementById("status");
+      if (!navigator.geolocation) {
+        status.textContent = "Este navegador não suporta geolocalização.";
+        return;
+      }
+      status.textContent = "A obter localização...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          status.textContent =
+            "Lat: " + pos.coords.latitude.toFixed(6) +
+            " | Lon: " + pos.coords.longitude.toFixed(6);
+        },
+        (err) => {
+          status.textContent = "Erro ao obter localização: " + err.message;
+        }
+      );
+    }
+  </script>
+</body>
+</html>
