@@ -20,6 +20,17 @@
       padding: 20px;
       border-radius: 12px;
     }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      background: #111827;
+      color: #f9fafb;
+      margin-top: 8px;
+      font-size: 14px;
+    }
     button {
       background: #16a34a;
       color: #ffffff;
@@ -29,20 +40,55 @@
       font-size: 16px;
       width: 100%;
       margin-top: 12px;
+      cursor: pointer;
+    }
+    button.secundario {
+      background: #2563eb;
     }
     #status {
-      margin-top: 16px;
+      margin-top: 14px;
       font-size: 14px;
       color: #d1d5db;
+    }
+    .qr-area {
+      margin-top: 18px;
+      text-align: center;
+      background: #ffffff;
+      color: #111827;
+      padding: 16px;
+      border-radius: 10px;
+    }
+    .qr-area img {
+      max-width: 220px;
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto 8px;
     }
   </style>
 </head>
 <body>
   <div class="caixa">
     <h1>Ponto-ronda</h1>
-    <p>Ecrã inicial ativo. Teste rápido de localização para validar o funcionamento no telemóvel.</p>
+    <p>Teste de localização e geração de QR code.</p>
+
     <button onclick="verLocalizacao()">Testar localização</button>
     <div id="status">A aguardar teste...</div>
+
+    <label for="textoQr" style="display:block; margin-top:18px; font-size:14px;">
+      Link ou código do ponto para o QR code:
+    </label>
+    <input
+      id="textoQr"
+      type="text"
+      value="https://edinhomiranda369-coder.github.io/Ponto-ronda/"
+    />
+    <button class="secundario" onclick="gerarQrCode()">Gerar QR code</button>
+
+    <div class="qr-area">
+      <img id="imagemQr" alt="QR code do Ponto-ronda" />
+      <div id="legendaQr" style="font-size:12px; word-break:break-all;"></div>
+    </div>
   </div>
 
   <script>
@@ -64,6 +110,18 @@
         }
       );
     }
+
+    function gerarQrCode() {
+      const valor = document.getElementById("textoQr").value.trim() ||
+        "https://edinhomiranda369-coder.github.io/Ponto-ronda/";
+      const url = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" +
+        encodeURIComponent(valor);
+
+      document.getElementById("imagemQr").src = url;
+      document.getElementById("legendaQr").textContent = valor;
+    }
+
+    gerarQrCode();
   </script>
 </body>
 </html>
