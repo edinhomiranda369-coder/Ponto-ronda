@@ -5,13 +5,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ponto-ronda</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
   <style>
     body {
       font-family: Arial, sans-serif;
       background: #111827;
       color: #f9fafb;
       margin: 0;
-      padding: 24px;
+      padding: 20px;
     }
     .caixa {
       max-width: 480px;
@@ -19,6 +20,15 @@
       background: #1f2937;
       padding: 20px;
       border-radius: 12px;
+    }
+    h1, h2 {
+      margin-top: 0;
+    }
+    label {
+      display: block;
+      margin-top: 14px;
+      font-size: 14px;
+      color: #e5e7eb;
     }
     input {
       width: 100%;
@@ -28,7 +38,7 @@
       border: 1px solid #374151;
       background: #111827;
       color: #f9fafb;
-      margin-top: 8px;
+      margin-top: 6px;
       font-size: 14px;
     }
     button {
@@ -37,63 +47,217 @@
       border: none;
       padding: 12px 16px;
       border-radius: 8px;
-      font-size: 16px;
+      font-size: 15px;
       width: 100%;
-      margin-top: 12px;
+      margin-top: 10px;
       cursor: pointer;
     }
-    button.secundario {
+    button.azul {
       background: #2563eb;
     }
-    #status {
-      margin-top: 14px;
-      font-size: 14px;
-      color: #d1d5db;
+    button.laranja {
+      background: #ea580c;
     }
-    .qr-area {
+    button.cinza {
+      background: #4b5563;
+    }
+    button.vermelho {
+      background: #b91c1c;
+    }
+    .linha-botoes {
+      display: flex;
+      gap: 10px;
+    }
+    .linha-botoes button {
+      margin-top: 10px;
+    }
+    .bloco {
       margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid #374151;
+    }
+    .status {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #d1d5db;
+      background: #111827;
+      padding: 10px;
+      border-radius: 8px;
+      word-break: break-word;
+    }
+    .qr-box {
+      margin-top: 14px;
       text-align: center;
       background: #ffffff;
       color: #111827;
-      padding: 16px;
+      padding: 14px;
       border-radius: 10px;
     }
-    .qr-area img {
-      max-width: 220px;
+    .qr-box img {
+      max-width: 210px;
       width: 100%;
       height: auto;
       display: block;
       margin: 0 auto 8px;
+    }
+    #leitor {
+      margin-top: 12px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #111827;
+    }
+    .registro {
+      margin-top: 10px;
+      background: #111827;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      border-left: 4px solid #16a34a;
     }
   </style>
 </head>
 <body>
   <div class="caixa">
     <h1>Ponto-ronda</h1>
-    <p>Teste de localização e geração de QR code.</p>
+    <p style="font-size:14px; color:#d1d5db;">
+      Gerar QR codes para colar nos pontos e ler com a câmara durante a ronda.
+    </p>
 
-    <button onclick="verLocalizacao()">Testar localização</button>
-    <div id="status">A aguardar teste...</div>
+    <div class="bloco">
+      <h2>1. Bater QR code do ponto</h2>
+      <button class="laranja" onclick="iniciarLeitor()">Abrir câmara para ler QR code</button>
+      <button class="cinza" onclick="pararLeitor()">Parar câmara</button>
+      <div id="leitor"></div>
+      <div id="resultadoLeitura" class="status">Nenhuma leitura feita ainda.</div>
 
-    <label for="textoQr" style="display:block; margin-top:18px; font-size:14px;">
-      Link ou código do ponto para o QR code:
-    </label>
-    <input
-      id="textoQr"
-      type="text"
-      value="https://edinhomiranda369-coder.github.io/Ponto-ronda/"
-    />
-    <button class="secundario" onclick="gerarQrCode()">Gerar QR code</button>
+      <div class="linha-botoes">
+        <button class="azul" onclick="copiarRegistros()">Copiar registos</button>
+        <button class="vermelho" onclick="limparRegistros()">Limpar</button>
+      </div>
+      <div id="listaRegistros"></div>
+    </div>
 
-    <div class="qr-area">
-      <img id="imagemQr" alt="QR code do Ponto-ronda" />
-      <div id="legendaQr" style="font-size:12px; word-break:break-all;"></div>
+    <div class="bloco">
+      <h2>2. Gerar QR code para imprimir e colar</h2>
+      <label for="codigoPonto">Código do ponto ou link:</label>
+      <input
+        id="codigoPonto"
+        type="text"
+        value="PONTO-01-PORTARIA"
+      />
+      <button class="azul" onclick="gerarQrPonto()">Gerar QR code</button>
+      <button class="cinza" onclick="usarLinkDoApp()">Usar link do Ponto-ronda</button>
+
+      <div class="qr-box">
+        <img id="imgQrPonto" alt="QR code gerado" />
+        <div id="textoQrGerado" style="font-size:12px; font-weight:bold;"></div>
+      </div>
+    </div>
+
+    <div class="bloco">
+      <h2>3. Teste de GPS</h2>
+      <button onclick="verLocalizacao()">Testar localização</button>
+      <div id="statusGps" class="status">A aguardar teste de GPS...</div>
     </div>
   </div>
 
   <script>
+    const CHAVE_STORAGE = "ponto_ronda_registos_v1";
+    let scanner = null;
+    let lendo = false;
+
+    function obterRegistros() {
+      try {
+        const raw = localStorage.getItem(CHAVE_STORAGE);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function salvarRegistros(lista) {
+      try {
+        localStorage.setItem(CHAVE_STORAGE, JSON.stringify(lista));
+      } catch (e) {}
+    }
+
+    function renderizarRegistros() {
+      const lista = obterRegistros();
+      const elLista = document.getElementById("listaRegistros");
+      elLista.innerHTML = "";
+
+      if (lista.length === 0) {
+        elLista.innerHTML =
+          '<div class="status">Sem batidas guardadas no telemóvel.</div>';
+        return;
+      }
+
+      lista.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "registro";
+        card.innerHTML =
+          "<strong>Ponto:</strong> " + item.ponto + "<br>" +
+          "<strong>Hora:</strong> " + item.hora + "<br>" +
+          "<strong>GPS:</strong> " + item.gps;
+        elLista.appendChild(card);
+      });
+    }
+
+    function adicionarBatida(ponto, hora, gps) {
+      const lista = obterRegistros();
+      lista.unshift({ ponto, hora, gps });
+      salvarRegistros(lista);
+      renderizarRegistros();
+    }
+
+    function limparRegistros() {
+      localStorage.removeItem(CHAVE_STORAGE);
+      renderizarRegistros();
+      document.getElementById("resultadoLeitura").textContent =
+        "Histórico limpo.";
+    }
+
+    async function copiarRegistros() {
+      const lista = obterRegistros();
+      const elResultado = document.getElementById("resultadoLeitura");
+
+      if (lista.length === 0) {
+        elResultado.textContent = "Não há registos para copiar.";
+        return;
+      }
+
+      const texto = lista
+        .map((r) => `Ponto: ${r.ponto} | Hora: ${r.hora} | GPS: ${r.gps}`)
+        .join("\n");
+
+      try {
+        await navigator.clipboard.writeText(texto);
+        elResultado.textContent =
+          "Copiado (" + lista.length + " registo(s)). Pronto para colar!";
+      } catch (e) {
+        elResultado.textContent = texto;
+      }
+    }
+
+    function gerarQrPonto() {
+      const input = document.getElementById("codigoPonto");
+      const valor = input.value.trim() || "PONTO-01-PORTARIA";
+      const urlQr =
+        "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" +
+        encodeURIComponent(valor);
+
+      document.getElementById("imgQrPonto").src = urlQr;
+      document.getElementById("textoQrGerado").textContent = valor;
+    }
+
+    function usarLinkDoApp() {
+      document.getElementById("codigoPonto").value =
+        "https://edinhomiranda369-coder.github.io/Ponto-ronda/";
+      gerarQrPonto();
+    }
+
     function verLocalizacao() {
-      const status = document.getElementById("status");
+      const status = document.getElementById("statusGps");
       if (!navigator.geolocation) {
         status.textContent = "Este navegador não suporta geolocalização.";
         return;
@@ -102,26 +266,91 @@
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           status.textContent =
-            "Lat: " + pos.coords.latitude.toFixed(6) +
-            " | Lon: " + pos.coords.longitude.toFixed(6);
+            "Lat: " +
+            pos.coords.latitude.toFixed(6) +
+            " | Lon: " +
+            pos.coords.longitude.toFixed(6);
         },
         (err) => {
           status.textContent = "Erro ao obter localização: " + err.message;
-        }
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
       );
     }
 
-    function gerarQrCode() {
-      const valor = document.getElementById("textoQr").value.trim() ||
-        "https://edinhomiranda369-coder.github.io/Ponto-ronda/";
-      const url = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" +
-        encodeURIComponent(valor);
+    function registrarBatida(codigoLido) {
+      const agora = new Date().toLocaleString("pt-BR");
+      const elResultado = document.getElementById("resultadoLeitura");
 
-      document.getElementById("imagemQr").src = url;
-      document.getElementById("legendaQr").textContent = valor;
+      elResultado.textContent =
+        "QR lido: " + codigoLido + " (" + agora + ") — a obter GPS...";
+
+      if (!navigator.geolocation) {
+        adicionarBatida(codigoLido, agora, "GPS indisponível no navegador");
+        elResultado.textContent = "Batida guardada: " + codigoLido;
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const coords =
+            pos.coords.latitude.toFixed(6) + ", " + pos.coords.longitude.toFixed(6);
+          adicionarBatida(codigoLido, agora, coords);
+          elResultado.textContent = "Batida guardada: " + codigoLido;
+        },
+        (err) => {
+          adicionarBatida(codigoLido, agora, "Sem GPS (" + err.message + ")");
+          elResultado.textContent = "Batida guardada sem GPS: " + codigoLido;
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
     }
 
-    gerarQrCode();
+    async function iniciarLeitor() {
+      const elResultado = document.getElementById("resultadoLeitura");
+      if (lendo) return;
+
+      if (typeof Html5Qrcode === "undefined") {
+        elResultado.textContent =
+          "Biblioteca da câmara não carregou. Verifique a ligação à internet.";
+        return;
+      }
+
+      try {
+        scanner = new Html5Qrcode("leitor");
+        lendo = true;
+        elResultado.textContent = "A iniciar câmara...";
+
+        await scanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          async (decodedText) => {
+            await pararLeitor();
+            registrarBatida(decodedText);
+          },
+          () => {}
+        );
+
+        elResultado.textContent = "Câmara ativa. Aponte para o QR code do ponto.";
+      } catch (err) {
+        lendo = false;
+        elResultado.textContent =
+          "Não foi possível abrir a câmara: " + (err && err.message ? err.message : err);
+      }
+    }
+
+    async function pararLeitor() {
+      if (scanner && lendo) {
+        try {
+          await scanner.stop();
+          await scanner.clear();
+        } catch (e) {}
+      }
+      lendo = false;
+    }
+
+    gerarQrPonto();
+    renderizarRegistros();
   </script>
 </body>
 </html>
