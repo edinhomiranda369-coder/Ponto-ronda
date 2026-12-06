@@ -1,128 +1,356 @@
+
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RondaGeo - Ponto-ronda</title>
-  <script src="https://unpkg.com/html5-qrcode"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <title>RondaGeo - Rondas Inteligente</title>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
   <style>
-    * { box-sizing: border-box; }
+    :root {
+      --preto: #111315;
+      --laranja: #f97316;
+      --verde: #16a34a;
+      --fundo: #f4f6f8;
+      --card: #ffffff;
+      --borda: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
     body {
-      font-family: Arial, sans-serif;
-      background: #0b1120;
-      color: #f8fafc;
       margin: 0;
+      background: var(--fundo);
+      color: var(--preto);
       padding: 16px;
-      min-height: 100vh;
     }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .topo {
+      background: var(--card);
+      border: 1px solid var(--borda);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .marca {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .marca .ronda { color: var(--preto); }
+    .marca .geo { color: var(--laranja); }
+    .marca .check { color: var(--verde); font-size: 24px; }
+
+    .subtitulo {
+      font-size: 13px;
+      color: #475569;
+      margin-top: 4px;
+    }
+
     .card {
-      background: #1e293b;
-      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--borda);
+      border-radius: 14px;
       padding: 16px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-    h1 { margin: 0 0 6px; font-size: 24px; }
-    h2 { margin: 0 0 10px; font-size: 18px; }
-    p { margin: 0 0 10px; line-height: 1.4; }
-    .ronda { color: #ffffff; }
-    .geo { color: #f97316; }
-    .check { color: #22c55e; }
-    button {
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input, select {
       width: 100%;
-      padding: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 15px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+
+    .botoes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button {
       border: none;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: bold;
-      margin-top: 8px;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
     }
-    .btn-orange { background: #ea580c; color: #ffffff; }
-    .btn-blue { background: #2563eb; color: #ffffff; }
-    .btn-gray { background: #475569; color: #ffffff; }
-    input {
-      width: 100%;
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      background: #0f172a;
-      color: #ffffff;
-      font-size: 15px;
-      margin-top: 6px;
+
+    .btn-laranja {
+      background: var(--laranja);
+      color: #fff;
     }
-    #reader { width: 100%; margin-top: 10px; }
-    #qrcode {
-      background: #ffffff;
-      padding: 12px;
-      display: inline-block;
-      border-radius: 8px;
+
+    .btn-preto {
+      background: var(--preto);
+      color: #fff;
+    }
+
+    .btn-verde {
+      background: var(--verde);
+      color: #fff;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .btn-claro {
+      background: #e2e8f0;
+      color: var(--preto);
+    }
+
+    #reader {
+      width: 100%;
       margin-top: 12px;
+      border-radius: 12px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .status {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .registro {
+      border-bottom: 1px solid var(--borda);
+      padding: 10px 0;
+      font-size: 13px;
+    }
+
+    .registro:last-child {
+      border-bottom: none;
+    }
+
+    .badge-ok {
+      color: var(--verde);
+      font-weight: 700;
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1><span class="ronda">Ronda</span><span class="geo">Geo</span> <span class="check">✔</span></h1>
-    <p>Rondas Inteligente — Controle por QR Code</p>
-  </div>
+  <div class="container">
+    <div class="topo">
+      <div class="marca">
+        <span class="ronda">Ronda</span><span class="geo">Geo</span><span class="check">✔</span>
+      </div>
+      <div class="subtitulo">Rondas Inteligente — Leitura Exclusiva por QR Code</div>
+    </div>
 
-  <div class="card">
-    <h2>1. Bater QR code do ponto</h2>
-    <button class="btn-orange" onclick="iniciarLeitor()">Abrir câmera para ler QR code</button>
-    <button class="btn-gray" onclick="pararLeitor()">Parar câmera</button>
-    <div id="reader"></div>
-    <p id="resultado">Nenhuma leitura feita ainda.</p>
-  </div>
+    <div class="card">
+      <label for="cliente">Cliente / Condomínio</label>
+      <input type="text" id="cliente" placeholder="Ex.: Condomínio X" />
 
-  <div class="card">
-    <h2>2. Gerar QR code do ponto</h2>
-    <label for="codigoPonto">Código do ponto:</label>
-    <input id="codigoPonto" value="PORTARIA-PRINCIPAL" />
-    <button class="btn-blue" onclick="gerarQr()">Gerar QR code</button>
-    <div id="qrcode"></div>
+      <label for="vigilante">Nome do Vigilante</label>
+      <input type="text" id="vigilante" placeholder="Ex.: João Silva" />
+
+      <div class="botoes">
+        <button type="button" class="btn-laranja" onclick="iniciarCamera()">Abrir Câmera QR</button>
+        <button type="button" class="btn-claro" onclick="pararCamera()">Parar Câmera</button>
+      </div>
+
+      <div id="reader"></div>
+      <div id="status" class="status">Aguardando leitura de QR Code...</div>
+    </div>
+
+    <div class="card">
+      <label for="filtroCliente">Filtrar Relatório por Cliente</label>
+      <select id="filtroCliente" onchange="renderizarRegistros()">
+        <option value="TODOS">Todos os clientes</option>
+      </select>
+
+      <div id="listaRegistros"></div>
+
+      <button type="button" class="btn-verde" onclick="exportarCSV()">Baixar Planilha (CSV / Excel)</button>
+    </div>
   </div>
 
   <script>
+    const CHAVE_STORAGE = "rondageo_leituras_v1";
     let scanner = null;
+    let ultimoCodigo = "";
+    let ultimoTempo = 0;
 
-    function iniciarLeitor() {
+    function obterRegistros() {
+      try {
+        return JSON.parse(localStorage.getItem(CHAVE_STORAGE)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function salvarRegistros(lista) {
+      localStorage.setItem(CHAVE_STORAGE, JSON.stringify(lista));
+    }
+
+    function definirStatus(texto) {
+      document.getElementById("status").textContent = texto;
+    }
+
+    function registrarPonto(codigoLido) {
+      const agora = Date.now();
+      // Evita leitura duplicada acidental em menos de 3 segundos
+      if (codigoLido === ultimoCodigo && agora - ultimoTempo < 3000) return;
+
+      ultimoCodigo = codigoLido;
+      ultimoTempo = agora;
+
+      const cliente = document.getElementById("cliente").value.trim() || "Não informado";
+      const vigilante = document.getElementById("vigilante").value.trim() || "Não informado";
+      const dataHora = new Date().toLocaleString("pt-BR");
+
+      const novoRegistro = {
+        id: agora,
+        dataHora,
+        cliente,
+        vigilante,
+        ponto: codigoLido
+      };
+
+      const registros = obterRegistros();
+      registros.unshift(novoRegistro);
+      salvarRegistros(registros);
+
+      definirStatus(`Ponto registrado: ${codigoLido} (${dataHora})`);
+      atualizarFiltroClientes();
+      renderizarRegistros();
+    }
+
+    async function iniciarCamera() {
+      const readerEl = document.getElementById("reader");
+      readerEl.style.display = "block";
+
       if (!scanner) {
         scanner = new Html5Qrcode("reader");
       }
-      scanner.start(
-        { facingMode: "environment" },
-        { fps: 10, qrbox: 220 },
-        (textoLido) => {
-          const hora = new Date().toLocaleTimeString();
-          document.getElementById("resultado").textContent = "Lido: " + textoLido + " (" + hora + ")";
-          pararLeitor();
-        },
-        () => {}
-      ).catch((err) => {
-        document.getElementById("resultado").textContent = "Erro na câmera: " + err;
-      });
-    }
 
-    function pararLeitor() {
-      if (scanner) {
-        scanner.stop().catch(() => {});
+      try {
+        await scanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 230, height: 230 } },
+          (decodedText) => {
+            registrarPonto(decodedText.trim());
+          },
+          () => {}
+        );
+        definirStatus("Câmera ativa. Aponte para o QR Code do ponto.");
+      } catch (err) {
+        definirStatus("Não foi possível abrir a câmera. Verifique a permissão no navegador.");
       }
     }
 
-    function gerarQr() {
-      const box = document.getElementById("qrcode");
-      const valor = document.getElementById("codigoPonto").value.trim() || "PONTO-01";
-      box.innerHTML = "";
-      new QRCode(box, {
-        text: valor,
-        width: 160,
-        height: 160
-      });
+    async function pararCamera() {
+      if (scanner && scanner.isScanning) {
+        await scanner.stop();
+      }
+      document.getElementById("reader").style.display = "none";
+      definirStatus("Câmera desligada.");
     }
 
-    gerarQr();
+    function atualizarFiltroClientes() {
+      const select = document.getElementById("filtroCliente");
+      const valorAtual = select.value;
+      const registros = obterRegistros();
+      const clientes = [...new Set(registros.map((r) => r.cliente))];
+
+      select.innerHTML = '<option value="TODOS">Todos os clientes</option>';
+      clientes.forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        select.appendChild(opt);
+      });
+
+      if ([...select.options].some((o) => o.value === valorAtual)) {
+        select.value = valorAtual;
+      }
+    }
+
+    function renderizarRegistros() {
+      const filtro = document.getElementById("filtroCliente").value;
+      const listaEl = document.getElementById("listaRegistros");
+      const registros = obterRegistros().filter(
+        (r) => filtro === "TODOS" || r.cliente === filtro
+      );
+
+      if (registros.length === 0) {
+        listaEl.innerHTML = '<div class="registro">Nenhuma leitura registrada ainda.</div>';
+        return;
+      }
+
+      listaEl.innerHTML = registros
+        .slice(0, 20)
+        .map(
+          (r) => `
+          <div class="registro">
+            <div class="badge-ok">✔ ${r.ponto}</div>
+            <div><strong>Cliente:</strong> ${r.cliente} | <strong>Vigilante:</strong> ${r.vigilante}</div>
+            <div><strong>Horário:</strong> ${r.dataHora}</div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function exportarCSV() {
+      const filtro = document.getElementById("filtroCliente").value;
+      const registros = obterRegistros().filter(
+        (r) => filtro === "TODOS" || r.cliente === filtro
+      );
+
+      if (registros.length === 0) {
+        alert("Não há registros para exportar.");
+        return;
+      }
+
+      const linhas = [
+        ["Data e Hora", "Cliente", "Vigilante", "Ponto / QR Code"],
+        ...registros.map((r) => [r.dataHora, r.cliente, r.vigilante, r.ponto])
+      ];
+
+      const csv = linhas
+        .map((linha) => linha.map((campo) => `"${String(campo).replace(/"/g, '""')}"`).join(";"))
+        .join("\n");
+
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `rondageo_${filtro.toLowerCase().replace(/\s+/g, "_")}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    atualizarFiltroClientes();
+    renderizarRegistros();
   </script>
 </body>
 </html>
-
