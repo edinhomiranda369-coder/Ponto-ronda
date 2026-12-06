@@ -1,356 +1,503 @@
-
-
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RondaGeo - Rondas Inteligente</title>
-  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <title>Ponto-ronda</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
   <style>
     :root {
-      --preto: #111315;
-      --laranja: #f97316;
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
       --verde: #16a34a;
-      --fundo: #f4f6f8;
-      --card: #ffffff;
-      --borda: #e2e8f0;
+      --verde-escuro: #15803d;
+      --azul: #2563eb;
+      --laranja: #ea580c;
+      --cinza: #475569;
+      --vermelho: #b91c1c;
     }
 
     * {
       box-sizing: border-box;
-      font-family: system-ui, -apple-system, sans-serif;
     }
 
     body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #090d16 0%, var(--bg) 100%);
+      color: var(--text);
       margin: 0;
-      background: var(--fundo);
-      color: var(--preto);
       padding: 16px;
+      min-height: 100vh;
     }
 
-    .container {
-      max-width: 520px;
+    .caixa {
+      max-width: 480px;
       margin: 0 auto;
-    }
-
-    .topo {
       background: var(--card);
-      border: 1px solid var(--borda);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
 
-    .marca {
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
+    .topo-app {
       display: flex;
       align-items: center;
-      gap: 6px;
-    }
-
-    .marca .ronda { color: var(--preto); }
-    .marca .geo { color: var(--laranja); }
-    .marca .check { color: var(--verde); font-size: 24px; }
-
-    .subtitulo {
-      font-size: 13px;
-      color: #475569;
-      margin-top: 4px;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--borda);
+      gap: 14px;
+      background: linear-gradient(135deg, #172554 0%, #1e293b 100%);
+      border: 1px solid #3b82f644;
+      padding: 14px;
       border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
+    }
+
+    .logo-frame {
+      width: 56px;
+      height: 56px;
+      min-width: 56px;
+      border-radius: 12px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      overflow: hidden;
+      border: 2px solid #f97316;
+    }
+
+    .logo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .topo-info h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.2;
+      letter-spacing: 0.2px;
+    }
+
+    .topo-info p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.35;
+    }
+
+    .faixa-status {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+
+    .ponto-ativo {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      margin-right: 6px;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      color: #f1f5f9;
     }
 
     label {
       display: block;
+      margin-top: 12px;
       font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 6px;
+      color: #cbd5e1;
+      font-weight: bold;
     }
 
-    input, select {
+    input {
       width: 100%;
-      padding: 12px;
+      padding: 11px 12px;
       border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      font-size: 15px;
-      margin-bottom: 12px;
-      background: #fff;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      margin-top: 6px;
+      font-size: 14px;
     }
 
-    .botoes {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    input:focus {
+      outline: none;
+      border-color: #3b82f6;
     }
 
     button {
-      border: none;
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-laranja {
-      background: var(--laranja);
-      color: #fff;
-    }
-
-    .btn-preto {
-      background: var(--preto);
-      color: #fff;
-    }
-
-    .btn-verde {
       background: var(--verde);
-      color: #fff;
+      color: #ffffff;
+      border: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: bold;
       width: 100%;
-      margin-top: 8px;
+      margin-top: 10px;
+      cursor: pointer;
+      transition: transform 0.06s ease, opacity 0.15s ease;
     }
 
-    .btn-claro {
-      background: #e2e8f0;
-      color: var(--preto);
+    button:active {
+      transform: scale(0.99);
+      opacity: 0.92;
     }
 
-    #reader {
-      width: 100%;
-      margin-top: 12px;
-      border-radius: 12px;
-      overflow: hidden;
-      display: none;
+    button.azul {
+      background: var(--azul);
+    }
+
+    button.laranja {
+      background: var(--laranja);
+    }
+
+    button.cinza {
+      background: var(--cinza);
+    }
+
+    button.vermelho {
+      background: var(--vermelho);
+    }
+
+    .linha-botoes {
+      display: flex;
+      gap: 10px;
+    }
+
+    .linha-botoes button {
+      margin-top: 10px;
+    }
+
+    .bloco {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
     }
 
     .status {
       margin-top: 10px;
+      font-size: 13px;
+      color: #e2e8f0;
+      background: var(--bg);
+      border: 1px solid #263244;
       padding: 10px 12px;
       border-radius: 10px;
-      background: #f1f5f9;
-      font-size: 13px;
-      font-weight: 600;
+      word-break: break-word;
+      line-height: 1.4;
+    }
+
+    .qr-box {
+      margin-top: 14px;
+      text-align: center;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 16px 14px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .qr-box img {
+      max-width: 210px;
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto 8px;
+    }
+
+    #leitor {
+      margin-top: 12px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg);
+      border: 1px solid var(--border);
     }
 
     .registro {
-      border-bottom: 1px solid var(--borda);
-      padding: 10px 0;
+      margin-top: 10px;
+      background: var(--bg);
+      border: 1px solid #263244;
+      padding: 11px 12px;
+      border-radius: 10px;
       font-size: 13px;
-    }
-
-    .registro:last-child {
-      border-bottom: none;
-    }
-
-    .badge-ok {
-      color: var(--verde);
-      font-weight: 700;
+      border-left: 4px solid var(--verde);
+      line-height: 1.45;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="topo">
-      <div class="marca">
-        <span class="ronda">Ronda</span><span class="geo">Geo</span><span class="check">✔</span>
+  <div class="caixa">
+    <header class="topo-app">
+      <div class="logo-frame">
+        <text x="12" y="43" font-size="11" fill="#374151">Rondas inteligente</text></svg>
+
       </div>
-      <div class="subtitulo">Rondas Inteligente — Leitura Exclusiva por QR Code</div>
+      <div class="topo-info">
+        <h1>Ponto-ronda</h1>
+        <p>Controle de ronda por QR code, horário e localização GPS</p>
+      </div>
+    </header>
+
+    <div class="faixa-status">
+      <span><span class="ponto-ativo"></span>Histórico salvo no aparelho</span>
+      <span id="contadorBatidas">0 batida(s)</span>
     </div>
 
-    <div class="card">
-      <label for="cliente">Cliente / Condomínio</label>
-      <input type="text" id="cliente" placeholder="Ex.: Condomínio X" />
+    <section class="bloco">
+      <h2>1. Bater QR code do ponto</h2>
+      <button class="laranja" onclick="iniciarLeitor()">Abrir câmara para ler QR code</button>
+      <button class="cinza" onclick="pararLeitor()">Parar câmara</button>
+      <div id="leitor"></div>
+      <div id="resultadoLeitura" class="status">Nenhuma leitura feita ainda.</div>
 
-      <label for="vigilante">Nome do Vigilante</label>
-      <input type="text" id="vigilante" placeholder="Ex.: João Silva" />
-
-      <div class="botoes">
-        <button type="button" class="btn-laranja" onclick="iniciarCamera()">Abrir Câmera QR</button>
-        <button type="button" class="btn-claro" onclick="pararCamera()">Parar Câmera</button>
+      <div class="linha-botoes">
+        <button class="azul" onclick="copiarRegistros()">Copiar registos</button>
+        <button class="vermelho" onclick="limparRegistros()">Limpar</button>
       </div>
-
-      <div id="reader"></div>
-      <div id="status" class="status">Aguardando leitura de QR Code...</div>
-    </div>
-
-    <div class="card">
-      <label for="filtroCliente">Filtrar Relatório por Cliente</label>
-      <select id="filtroCliente" onchange="renderizarRegistros()">
-        <option value="TODOS">Todos os clientes</option>
-      </select>
-
       <div id="listaRegistros"></div>
+    </section>
 
-      <button type="button" class="btn-verde" onclick="exportarCSV()">Baixar Planilha (CSV / Excel)</button>
-    </div>
-  </div>
+    <section class="bloco">
+      <h2>2. Gerar QR code para imprimir e colar</h2>
+      <label for="codigoPonto">Código do ponto ou link:</label>
+      <input
+        id="codigoPonto"
+        type="text"
+        value="PONTO-01-PORTARIA"
+      />
+      <button class="azul" onclick="gerarQrPonto()">Gerar QR code</button>
+      <button class="cinza" onclick="usarLinkDoApp()">Usar link do Ponto-ronda</button>
 
-  <script>
-    const CHAVE_STORAGE = "rondageo_leituras_v1";
+      <div class="qr-box">
+        
+        <div id="textoQrGerado" style="font-size:12px; font-weight:bold;"></div>
+      </div>
+    </section>
+
+   
+  
+
+  
+   
     let scanner = null;
-    let ultimoCodigo = "";
-    let ultimoTempo = 0;
+    let lendo = false;
 
     function obterRegistros() {
       try {
-        return JSON.parse(localStorage.getItem(CHAVE_STORAGE)) || [];
-      } catch {
+        const raw = localStorage.getItem(CHAVE_STORAGE);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
         return [];
       }
     }
 
     function salvarRegistros(lista) {
-      localStorage.setItem(CHAVE_STORAGE, JSON.stringify(lista));
-    }
-
-    function definirStatus(texto) {
-      document.getElementById("status").textContent = texto;
-    }
-
-    function registrarPonto(codigoLido) {
-      const agora = Date.now();
-      // Evita leitura duplicada acidental em menos de 3 segundos
-      if (codigoLido === ultimoCodigo && agora - ultimoTempo < 3000) return;
-
-      ultimoCodigo = codigoLido;
-      ultimoTempo = agora;
-
-      const cliente = document.getElementById("cliente").value.trim() || "Não informado";
-      const vigilante = document.getElementById("vigilante").value.trim() || "Não informado";
-      const dataHora = new Date().toLocaleString("pt-BR");
-
-      const novoRegistro = {
-        id: agora,
-        dataHora,
-        cliente,
-        vigilante,
-        ponto: codigoLido
-      };
-
-      const registros = obterRegistros();
-      registros.unshift(novoRegistro);
-      salvarRegistros(registros);
-
-      definirStatus(`Ponto registrado: ${codigoLido} (${dataHora})`);
-      atualizarFiltroClientes();
-      renderizarRegistros();
-    }
-
-    async function iniciarCamera() {
-      const readerEl = document.getElementById("reader");
-      readerEl.style.display = "block";
-
-      if (!scanner) {
-        scanner = new Html5Qrcode("reader");
-      }
-
       try {
-        await scanner.start(
-          { facingMode: "environment" },
-          { fps: 10, qrbox: { width: 230, height: 230 } },
-          (decodedText) => {
-            registrarPonto(decodedText.trim());
-          },
-          () => {}
-        );
-        definirStatus("Câmera ativa. Aponte para o QR Code do ponto.");
-      } catch (err) {
-        definirStatus("Não foi possível abrir a câmera. Verifique a permissão no navegador.");
-      }
+        localStorage.setItem(CHAVE_STORAGE, JSON.stringify(lista));
+      } catch (e) {}
     }
 
-    async function pararCamera() {
-      if (scanner && scanner.isScanning) {
-        await scanner.stop();
-      }
-      document.getElementById("reader").style.display = "none";
-      definirStatus("Câmera desligada.");
-    }
-
-    function atualizarFiltroClientes() {
-      const select = document.getElementById("filtroCliente");
-      const valorAtual = select.value;
-      const registros = obterRegistros();
-      const clientes = [...new Set(registros.map((r) => r.cliente))];
-
-      select.innerHTML = '<option value="TODOS">Todos os clientes</option>';
-      clientes.forEach((c) => {
-        const opt = document.createElement("option");
-        opt.value = c;
-        opt.textContent = c;
-        select.appendChild(opt);
-      });
-
-      if ([...select.options].some((o) => o.value === valorAtual)) {
-        select.value = valorAtual;
+    function atualizarContador(total) {
+      const el = document.getElementById("contadorBatidas");
+      if (el) {
+        el.textContent = total + " batida(s)";
       }
     }
 
     function renderizarRegistros() {
-      const filtro = document.getElementById("filtroCliente").value;
-      const listaEl = document.getElementById("listaRegistros");
-      const registros = obterRegistros().filter(
-        (r) => filtro === "TODOS" || r.cliente === filtro
-      );
+      const lista = obterRegistros();
+      const elLista = document.getElementById("listaRegistros");
+      atualizarContador(lista.length);
+      elLista.innerHTML = "";
 
-      if (registros.length === 0) {
-        listaEl.innerHTML = '<div class="registro">Nenhuma leitura registrada ainda.</div>';
+      if (lista.length === 0) {
+        elLista.innerHTML =
+          '<div class="status">Sem batidas guardadas no telemóvel.</div>';
         return;
       }
 
-      listaEl.innerHTML = registros
-        .slice(0, 20)
-        .map(
-          (r) => `
-          <div class="registro">
-            <div class="badge-ok">✔ ${r.ponto}</div>
-            <div><strong>Cliente:</strong> ${r.cliente} | <strong>Vigilante:</strong> ${r.vigilante}</div>
-            <div><strong>Horário:</strong> ${r.dataHora}</div>
-          </div>
-        `
-        )
-        .join("");
+      lista.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "registro";
+        card.innerHTML =
+          "<strong>Ponto:</strong> " + item.ponto + "<br>" +
+          "<strong>Hora:</strong> " + item.hora + "<br>" +
+          "<strong>GPS:</strong> " + item.gps;
+        elLista.appendChild(card);
+      });
     }
 
-    function exportarCSV() {
-      const filtro = document.getElementById("filtroCliente").value;
-      const registros = obterRegistros().filter(
-        (r) => filtro === "TODOS" || r.cliente === filtro
-      );
+    function adicionarBatida(ponto, hora, gps) {
+      const lista = obterRegistros();
+      lista.unshift({ ponto, hora, gps });
+      salvarRegistros(lista);
+      renderizarRegistros();
+    }
 
-      if (registros.length === 0) {
-        alert("Não há registros para exportar.");
+    function limparRegistros() {
+      localStorage.removeItem(CHAVE_STORAGE);
+      renderizarRegistros();
+      document.getElementById("resultadoLeitura").textContent =
+        "Histórico limpo.";
+    }
+
+    async function copiarRegistros() {
+      const lista = obterRegistros();
+      const elResultado = document.getElementById("resultadoLeitura");
+
+      if (lista.length === 0) {
+        elResultado.textContent = "Não há registos para copiar.";
         return;
       }
 
-      const linhas = [
-        ["Data e Hora", "Cliente", "Vigilante", "Ponto / QR Code"],
-        ...registros.map((r) => [r.dataHora, r.cliente, r.vigilante, r.ponto])
-      ];
-
-      const csv = linhas
-        .map((linha) => linha.map((campo) => `"${String(campo).replace(/"/g, '""')}"`).join(";"))
+      const texto = lista
+        .map((r) => `Ponto: ${r.ponto} | Hora: ${r.hora} | GPS: ${r.gps}`)
         .join("\n");
 
-      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `rondageo_${filtro.toLowerCase().replace(/\s+/g, "_")}.csv`;
-      link.click();
-      URL.revokeObjectURL(url);
+      try {
+        await navigator.clipboard.writeText(texto);
+        elResultado.textContent =
+          "Copiado (" + lista.length + " registo(s)). Pronto para colar!";
+      } catch (e) {
+        elResultado.textContent = texto;
+      }
     }
 
-    atualizarFiltroClientes();
-    renderizarRegistros();
+    function gerarQrPonto() {
+      const input = document.getElementById("codigoPonto");
+      const valor = input.value.trim() || "PONTO-01-PORTARIA";
+      const urlQr =
+        "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" +
+        encodeURIComponent(valor);
+
+      document.getElementById("imgQrPonto").src = urlQr;
+      document.getElementById("textoQrGerado").textContent = valor;
+    }
+
+    function usarLinkDoApp() {
+      document.getElementById("codigoPonto").value =
+        "https://edinhomiranda369-coder.github.io/Ponto-ronda/";
+      gerarQrPonto();
+    }
+
+    function verLocalizacao() {
+      const status = document.getElementById("statusGps");
+      if (!navigator.geolocation) {
+        status.textContent = "Este navegador não suporta geolocalização.";
+        return;
+      }
+      status.textContent = "A obter localização...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          status.textContent =
+            "Lat: " +
+            pos.coords.latitude.toFixed(6) +
+            " | Lon: " +
+            pos.coords.longitude.toFixed(6);
+        },
+        (err) => {
+          status.textContent = "Erro ao obter localização: " + err.message;
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function registrarBatida(codigoLido) {
+      const agora = new Date().toLocaleString("pt-BR");
+      const elResultado = document.getElementById("resultadoLeitura");
+
+      elResultado.textContent =
+        "QR lido: " + codigoLido + " (" + agora + ") — a obter GPS...";
+
+      if (!navigator.geolocation) {
+        adicionarBatida(codigoLido, agora, "GPS indisponível no navegador");
+        elResultado.textContent = "Batida guardada: " + codigoLido;
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const coords =
+            pos.coords.latitude.toFixed(6) + ", " + pos.coords.longitude.toFixed(6);
+          adicionarBatida(codigoLido, agora, coords);
+          elResultado.textContent = "Batida guardada: " + codigoLido;
+        },
+        (err) => {
+          adicionarBatida(codigoLido, agora, "Sem GPS (" + err.message + ")");
+          elResultado.textContent = "Batida guardada sem GPS: " + codigoLido;
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    async function iniciarLeitor() {
+      const elResultado = document.getElementById("resultadoLeitura");
+      if (lendo) return;
+
+      if (typeof Html5Qrcode === "undefined") {
+        elResultado.textContent =
+          "Biblioteca da câmara não carregou. Verifique a ligação à internet.";
+        return;
+      }
+
+      try {
+        scanner = new Html5Qrcode("leitor");
+        lendo = true;
+        elResultado.textContent = "A iniciar câmara...";
+
+        await scanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          async (decodedText) => {
+            await pararLeitor();
+            registrarBatida(decodedText);
+          },
+          () => {}
+        );
+
+        elResultado.textContent = "Câmara ativa. Aponte para o QR code do ponto.";
+      } catch (err) {
+        lendo = false;
+        elResultado.textContent =
+          "Não foi possível abrir a câmara: " + (err && err.message ? err.message : err);
+      }
+    }
+
+    async function pararLeitor() {
+      if (scanner && lendo) {
+        try {
+          await scanner.stop();
+          await scanner.clear();
+        } catch (e) {}
+      }
+      lendo = false;
+    }
+
+    gerarQrPonto();
+    renderizarRegistros);
   </script>
+<div class="logo-frame">
+  <img src="./Screenshot_20261204-001833.ChatGPT~3.jpg" alt="Logo RondaGeo" />
+</div>
+<div class="logo-frame">
+  <img src="./Screenshot_20261204-001833.ChatGPT~3.jpg" alt="Logo RondaGeo" />
+</div>
 </body>
 </html>
