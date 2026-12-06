@@ -60,9 +60,12 @@
       min-width: 56px;
       border-radius: 12px;
       background: #ffffff;
+      color: #ea580c;
       display: flex;
       align-items: center;
       justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
       padding: 6px;
       overflow: hidden;
       border: 2px solid #f97316;
@@ -246,8 +249,11 @@
   <div class="caixa">
     <header class="topo-app">
       <div class="logo-frame">
-        <text x="12" y="43" font-size="11" fill="#374151">Rondas inteligente</text></svg>
-
+        <img
+          src="./Screenshot_20261204-001833.ChatGPT~3.jpg"
+          alt="Logo RondaGeo"
+          onerror="this.style.display='none'; this.parentElement.textContent='QR';"
+        />
       </div>
       <div class="topo-info">
         <h1>Ponto-ronda</h1>
@@ -286,16 +292,15 @@
       <button class="cinza" onclick="usarLinkDoApp()">Usar link do Ponto-ronda</button>
 
       <div class="qr-box">
-        
+        <img id="imgQrPonto" alt="QR Code do ponto" />
         <div id="textoQrGerado" style="font-size:12px; font-weight:bold;"></div>
+        <button class="laranja" onclick="baixarQrPonto()">Baixar QR code</button>
       </div>
     </section>
+  </div>
 
-   
-  
-
-  
-   
+  <script>
+    const CHAVE_STORAGE = "ponto_ronda_registros_v1";
     let scanner = null;
     let lendo = false;
 
@@ -392,31 +397,29 @@
     }
 
     function usarLinkDoApp() {
-      document.getElementById("codigoPonto").value =
-        "https://edinhomiranda369-coder.github.io/Ponto-ronda/";
+      document.getElementById("codigoPonto").value = window.location.href;
       gerarQrPonto();
     }
 
-    function verLocalizacao() {
-      const status = document.getElementById("statusGps");
-      if (!navigator.geolocation) {
-        status.textContent = "Este navegador não suporta geolocalização.";
-        return;
+    async function baixarQrPonto() {
+      const valor = document.getElementById("codigoPonto").value.trim() || "PONTO-01-PORTARIA";
+      const urlQr =
+        "https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=" +
+        encodeURIComponent(valor);
+      try {
+        const resp = await fetch(urlQr);
+        const blob = await resp.blob();
+        const urlBlob = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = urlBlob;
+        a.download = valor.toLowerCase().replace(/[^a-z0-9]+/gi, "_") + ".png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(urlBlob);
+      } catch (e) {
+        window.open(urlQr, "_blank");
       }
-      status.textContent = "A obter localização...";
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          status.textContent =
-            "Lat: " +
-            pos.coords.latitude.toFixed(6) +
-            " | Lon: " +
-            pos.coords.longitude.toFixed(6);
-        },
-        (err) => {
-          status.textContent = "Erro ao obter localização: " + err.message;
-        },
-        { enableHighAccuracy: true, timeout: 10000 }
-      );
     }
 
     function registrarBatida(codigoLido) {
@@ -491,13 +494,8 @@
     }
 
     gerarQrPonto();
-    renderizarRegistros);
+    renderizarRegistros();
   </script>
-<div class="logo-frame">
-  <img src="./Screenshot_20261204-001833.ChatGPT~3.jpg" alt="Logo RondaGeo" />
-</div>
-<div class="logo-frame">
-  <img src="./Screenshot_20261204-001833.ChatGPT~3.jpg" alt="Logo RondaGeo" />
-</div>
 </body>
 </html>
+
