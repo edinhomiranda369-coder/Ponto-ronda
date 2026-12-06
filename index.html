@@ -246,12 +246,8 @@
   <div class="caixa">
     <header class="topo-app">
       <div class="logo-frame">
-        <!-- Troque o src abaixo pelo link ou nome do arquivo do seu logo (ex.: logo.png) -->
-        <img
-          id="logoEmpresa"
-          src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=PONTO-RONDA"
-          alt="Logo Ponto-ronda"
-        />
+        <text x="12" y="43" font-size="11" fill="#374151">Rondas inteligente</text></svg>
+
       </div>
       <div class="topo-info">
         <h1>Ponto-ronda</h1>
@@ -290,20 +286,16 @@
       <button class="cinza" onclick="usarLinkDoApp()">Usar link do Ponto-ronda</button>
 
       <div class="qr-box">
-        <img id="imgQrPonto" alt="QR code gerado" />
+        
         <div id="textoQrGerado" style="font-size:12px; font-weight:bold;"></div>
       </div>
     </section>
 
-    <section class="bloco">
-      <h2>3. Teste de GPS</h2>
-      <button onclick="verLocalizacao()">Testar localização</button>
-      <div id="statusGps" class="status">A aguardar teste de GPS...</div>
-    </section>
-  </div>
+   
+  
 
-  <script>
-    const CHAVE_STORAGE = "ponto_ronda_registos_v1";
+  
+   
     let scanner = null;
     let lendo = false;
 
@@ -501,7 +493,11 @@
     gerarQrPonto();
     renderizarRegistros();
   </script>
-
-  
+<div class="logo-frame">
+  <img src="./Screenshot_20261204-001833.ChatGPT~3.jpg" alt="Logo RondaGeo" />
+</div>
+<div class="logo-frame">
+  <img src="./Screenshot_20261204-001833.ChatGPT~3.jpg" alt="Logo RondaGeo" />
+</div>
 </body>
 </html>
