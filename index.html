@@ -1,168 +1,128 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ponto-ronda — RondaGeo</title>
+  <title>RondaGeo - Ponto-ronda</title>
   <script src="https://unpkg.com/html5-qrcode"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    :root {
-      --bg: #0b1120;
-      --card: #111827;
-      --card-2: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --verde: #16a34a;
-      --verde-escuro: #15803d;
-      --azul: #2563eb;
-      --laranja: #ea580c;
-      --cinza: #475569;
-      --vermelho: #b91c1c;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: Arial, Helvetica, sans-serif;
-    }
-
+    * { box-sizing: border-box; }
     body {
-      background: var(--bg);
-      color: var(--text);
+      font-family: Arial, sans-serif;
+      background: #0b1120;
+      color: #f8fafc;
+      margin: 0;
+      padding: 16px;
       min-height: 100vh;
-      padding: 16px;
     }
-
-    .container {
-      max-width: 560px;
-      margin: 0 auto;
-    }
-
-    .topo {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-    }
-
-    .logo-box {
-      width: 56px;
-      height: 56px;
-      border-radius: 10px;
-      background: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
-      color: #0f172a;
-      font-weight: bold;
-      font-size: 12px;
-      text-align: center;
-      padding: 4px;
-    }
-
-    .logo-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
-    .topo-texto h1 {
-      font-size: 20px;
-      line-height: 1.2;
-    }
-
-    .topo-texto p {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      background: #1e293b;
+      border-radius: 12px;
       padding: 16px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
-
-    .card h2 {
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    h2 { margin: 0 0 10px; font-size: 18px; }
+    p { margin: 0 0 10px; line-height: 1.4; }
+    .ronda { color: #ffffff; }
+    .geo { color: #f97316; }
+    .check { color: #22c55e; }
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
       font-size: 16px;
-      margin-bottom: 10px;
+      font-weight: bold;
+      margin-top: 8px;
+      cursor: pointer;
     }
-
-    label {
-      display: block;
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    input, select {
+    .btn-orange { background: #ea580c; color: #ffffff; }
+    .btn-blue { background: #2563eb; color: #ffffff; }
+    .btn-gray { background: #475569; color: #ffffff; }
+    input {
       width: 100%;
       padding: 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      font-size: 15px;
-      margin-bottom: 12px;
-    }
-
-    .btn {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
       color: #ffffff;
       font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-bottom: 10px;
+      margin-top: 6px;
     }
-
-    .btn-laranja { background: var(--laranja); }
-    .btn-verde { background: var(--verde); }
-    .btn-azul { background: var(--azul); }
-    .btn-cinza { background: var(--cinza); }
-    .btn-vermelho { background: var(--vermelho); }
-
-    .btn:last-child {
-      margin-bottom: 0;
-    }
-
-    #reader {
-      width: 100%;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #000000;
-      margin-top: 10px;
-      display: none;
-    }
-
-    .qr-area {
+    #reader { width: 100%; margin-top: 10px; }
+    #qrcode {
       background: #ffffff;
-      color: #0f172a;
-      border-radius: 12px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 10px;
-      min-height: 210px;
+      padding: 12px;
+      display: inline-block;
+      border-radius: 8px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1><span class="ronda">Ronda</span><span class="geo">Geo</span> <span class="check">✔</span></h1>
+    <p>Rondas Inteligente — Controle por QR Code</p>
+  </div>
+
+  <div class="card">
+    <h2>1. Bater QR code do ponto</h2>
+    <button class="btn-orange" onclick="iniciarLeitor()">Abrir câmera para ler QR code</button>
+    <button class="btn-gray" onclick="pararLeitor()">Parar câmera</button>
+    <div id="reader"></div>
+    <p id="resultado">Nenhuma leitura feita ainda.</p>
+  </div>
+
+  <div class="card">
+    <h2>2. Gerar QR code do ponto</h2>
+    <label for="codigoPonto">Código do ponto:</label>
+    <input id="codigoPonto" value="PORTARIA-PRINCIPAL" />
+    <button class="btn-blue" onclick="gerarQr()">Gerar QR code</button>
+    <div id="qrcode"></div>
+  </div>
+
+  <script>
+    let scanner = null;
+
+    function iniciarLeitor() {
+      if (!scanner) {
+        scanner = new Html5Qrcode("reader");
+      }
+      scanner.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: 220 },
+        (textoLido) => {
+          const hora = new Date().toLocaleTimeString();
+          document.getElementById("resultado").textContent = "Lido: " + textoLido + " (" + hora + ")";
+          pararLeitor();
+        },
+        () => {}
+      ).catch((err) => {
+        document.getElementById("resultado").textContent = "Erro na câmera: " + err;
+      });
     }
 
-    .qr-legenda {
-      font-size: 14px;
-      font-weight:
+    function pararLeitor() {
+      if (scanner) {
+        scanner.stop().catch(() => {});
+      }
+    }
+
+    function gerarQr() {
+      const box = document.getElementById("qrcode");
+      const valor = document.getElementById("codigoPonto").value.trim() || "PONTO-01";
+      box.innerHTML = "";
+      new QRCode(box, {
+        text: valor,
+        width: 160,
+        height: 160
+      });
+    }
+
+    gerarQr();
+  </script>
+</body>
+</html>
+
