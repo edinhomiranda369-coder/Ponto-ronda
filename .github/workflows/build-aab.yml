@@ -4,62 +4,27 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  gerar-chave:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Baixar código do repo
-        uses: actions/checkout@v4
-
-      - name: Configurar Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
       - name: Configurar Java 17
         uses: actions/setup-java@v4
         with:
-          distribution: "temurin"
+          distribution: temurin
           java-version: "17"
 
-      - name: Preparar web e Capacitor
+      - name: Gerar Keystore e mostrar Base64
         run: |
-          npm install
-          npx cap sync android
-
-      - name: Ajustar minSdk para 24
-        run: |
-          if [ -f android/variables.gradle ]; then
-            sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 24/g' android/variables.gradle
-          fi
-          if [ -f android/app/build.gradle ]; then
-            sed -i 's/minSdkVersion [0-9]*/minSdkVersion 24/g' android/app/build.gradle
-          fi
-
-      - name: Restaurar keystore de upload
-        env:
-          KEYSTORE_BASE64: ${{ secrets.RONDAGEO_KEYSTORE_BASE64 }}
-        run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "Erro: configure o secret RONDAGEO_KEYSTORE_BASE64 no GitHub."
-            exit 1
-          fi
-          mkdir -p android/app
-          echo "$KEYSTORE_BASE64" | base64 -d > android/app/rondageo-upload.jks
-
-      - name: Compilar e assinar AAB
-        run: |
-          cd android
-          ./gradlew bundleRelease
-
-      - name: Preparar arquivos para download
-        run: |
-          mkdir -p artefatos-saida
-          cp android/app/build/outputs/bundle/release/app-release.aab artefatos-saida/rondageo-release.aab
-          cp android/app/rondageo-upload.jks artefatos-saida/rondageo-upload.jks
-
-      - name: Disponibilizar AAB e Chave para download
-        uses: actions/upload-artifact@v4
-        with:
-          name: rondageo-aab-assinado
-          path: artefatos-saida/
+          keytool -genkeypair -v \
+            -keystore rondageo-upload.jks \
+            -alias rondageo \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass rondageo123 \
+            -keypass rondageo123 \
+            -dname "CN=RondaGeo, OU=TI, O=RondaGeo, L=Osasco, ST=SP, C=BR"
+          echo "=== COPIE A LINHA ABAIXO ==="
+          base64 -w 0 rondageo-upload.jks
+          echo ""
+          echo "=== FIM DO BASE64 ==="
