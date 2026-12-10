@@ -57,17 +57,8 @@ jobs:
           sed -i 's/minSdk 22/minSdk 24/g' android/app/build.gradle || true
 
 
-      - name: Gerar Keystore de upload
-        run: |
-          keytool -genkey -v \
-            -keystore android/app/rondageo-upload.jks \
-            -alias rondageo \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -storepass RondaGeo2026 \
-            -keypass RondaGeo2026 \
-            -dname "CN=RondaGeo, OU=TI, O=RondaGeo, L=Sao Paulo, ST=SP, C=BR"
+      
+        
 
       - name: Compilar e assinar AAB
         working-directory: android
