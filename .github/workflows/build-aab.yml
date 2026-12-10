@@ -25,6 +25,29 @@ jobs:
         run: |
           mkdir -p www
           cp index.html manifest.json sw.js privacidade.html www/ 2>/dev/null || true
+
+          if [ ! -s package.json ] || ! node -e "JSON.parse(require('fs').readFileSync('package.json', 'utf8'))" 2>/dev/null; then
+            cat << 'EOF' > package.json
+          {
+            "name": "rondageo-rondas-inteligente",
+            "version": "1.0.0",
+            "private": true,
+            "scripts": {
+              "build": "echo Web ready"
+            },
+            "dependencies": {
+              "@capacitor/android": "^6.0.0",
+              "@capacitor/core": "^6.0.0"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "^6.0.0"
+            }
+          }
+          EOF
+          else
+            npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
+          fi
+
           npm install
           npx cap init "RondaGeo Rondas Inteligente" "com.rondageo369_rondas_inteligente" --web-dir www
           npx cap add android
