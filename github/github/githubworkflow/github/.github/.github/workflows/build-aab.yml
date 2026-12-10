@@ -1,0 +1,39 @@
+name: Gerar AAB Android
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Instalar dependências e criar projeto Android
+        run: |
+          npm install
+          npx cap init "RondaGeo Rondas Inteligente" "com.rondageo369_rondas_inteligente" --web-dir Ponto-ronda
+          npx cap add android
+          npx cap sync android
+
+      - name: Compilar arquivo AAB
+        working-directory: android
+        run: ./gradlew bundleRelease
+
+      - name: Disponibilizar AAB para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: rondageo-aab
+          path: android/app/build/outputs/bundle/release/*.aab
