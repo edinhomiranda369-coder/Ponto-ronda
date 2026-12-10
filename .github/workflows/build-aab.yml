@@ -49,6 +49,13 @@ jobs:
           npx cap init "RondaGeo Rondas Inteligente" "com.rondageo.rondas" --web-dir=www || true
           npx cap add android || true
           npx cap sync android
+          
+      - name: Ajustar minSdk para 24
+        run: |
+          sed -i 's/minSdkVersion = 22/minSdkVersion = 24/g' android/variables.gradle || true
+          sed -i 's/minSdkVersion 22/minSdkVersion 24/g' android/app/build.gradle || true
+          sed -i 's/minSdk 22/minSdk 24/g' android/app/build.gradle || true
+
 
       - name: Gerar Keystore de upload
         run: |
